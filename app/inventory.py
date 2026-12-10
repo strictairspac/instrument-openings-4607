@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 import re
 
+from app import handover
 from app.errors import BusinessError
 from app.jsoncodec import MAX_RECORDS, digest, dump, integer, load, object_value
 
@@ -54,6 +55,7 @@ def ingest(db, events):
         db.execute("INSERT INTO documents VALUES (?,?,?,?) ON CONFLICT(id) DO UPDATE SET "
                    "sequence=excluded.sequence,body=excluded.body,withdrawn=excluded.withdrawn",
                    (change.id, change.sequence, body, change.withdrawn))
+        handover.set_document_facts(db, change.id, change.record, change.withdrawn)
         db.execute("INSERT INTO changes(document_id,sequence,body,withdrawn) VALUES (?,?,?,?)",
                    (change.id, change.sequence, body, change.withdrawn))
         accepted.append(change.id)

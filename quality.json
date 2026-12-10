@@ -117,6 +117,34 @@
         "tests/test_domain.py::WorkflowTests.test_irregular_label_rejected",
         "tests/test_domain.py::WorkflowTests.test_withdraw_requires_contiguous_sequence"
       ]
+    },
+    {
+      "name": "交接单与分组补登",
+      "paths": [
+        "app/handover.py",
+        "app/deltas.py",
+        "app/releases.py",
+        "app/inventory.py",
+        "app/service.py"
+      ],
+      "tests": [
+        "tests/test_handover.py::HandoverScenarioTests.test_prompt_story_four_registrations_with_rollback_after_each",
+        "tests/test_handover.py::HandoverScenarioTests.test_shift_slip_counts_groups_and_recommends_the_bigger_recovery",
+        "tests/test_handover.py::HandoverScenarioTests.test_repeated_rollbacks_keep_the_pending_account",
+        "tests/test_handover.py::HandoverScenarioTests.test_last_registration_wins_and_withdrawn_does_not_hold_minutes",
+        "tests/test_handover.py::HandoverScenarioTests.test_backfill_one_group_publishes_all_its_pending_tickets_at_once",
+        "tests/test_handover.py::HandoverScenarioTests.test_backfill_both_groups_then_slip_states_there_is_nothing_pending",
+        "tests/test_handover.py::HandoverScenarioTests.test_backfill_is_idempotent_and_retries_do_not_recount_minutes",
+        "tests/test_handover.py::HandoverScenarioTests.test_backfill_applies_only_that_groups_withdrawals",
+        "tests/test_handover.py::HandoverScenarioTests.test_every_delta_page_carries_the_same_snapshot_slip",
+        "tests/test_handover.py::HandoverScenarioTests.test_receipt_checksum_detects_tampering",
+        "tests/test_handover.py::HandoverScenarioTests.test_tie_in_minutes_prefers_fewer_postponed_experiments",
+        "tests/test_handover.py::HandoverConcurrencyAndLatencyTests.test_slip_matches_one_published_catalog_under_concurrent_batch_publish",
+        "tests/test_handover.py::HandoverConcurrencyAndLatencyTests.test_four_concurrent_readers_see_p95_at_most_40ms_on_5000_tickets",
+        "tests/test_handover.py::HandoverConcurrencyAndLatencyTests.test_heavy_group_backfill_publishes_in_one_generation",
+        "tests/test_handover.py::HandoverHttpAndCliTests.test_http_handover_and_backfill_share_the_same_snapshot",
+        "tests/test_handover.py::HandoverHttpAndCliTests.test_cli_handover_prints_the_slip"
+      ]
     }
   ],
   "pitfalls": [
@@ -155,6 +183,30 @@
     {
       "risk": "游标翻页期间的新变化打乱当前批次复核",
       "test": "tests/test_deltas.py::DeltaTests.test_page_bounds_do_not_move_with_new_writes"
+    },
+    {
+      "risk": "交接账漏掉已登记但被回滚的新单，把 90 分钟错记成 150 分钟",
+      "test": "tests/test_handover.py::HandoverScenarioTests.test_repeated_rollbacks_keep_the_pending_account"
+    },
+    {
+      "risk": "同一张单改过几次仍按旧版本或旧组计账",
+      "test": "tests/test_handover.py::HandoverScenarioTests.test_last_registration_wins_and_withdrawn_does_not_hold_minutes"
+    },
+    {
+      "risk": "补一个组时顺带把别的组草稿上线",
+      "test": "tests/test_handover.py::HandoverScenarioTests.test_backfill_applies_only_that_groups_withdrawals"
+    },
+    {
+      "risk": "重试补登重复发布或重复计入机时",
+      "test": "tests/test_handover.py::HandoverScenarioTests.test_backfill_is_idempotent_and_retries_do_not_recount_minutes"
+    },
+    {
+      "risk": "并发发布时交接单的组别、单数与建议来自不同版目录",
+      "test": "tests/test_handover.py::HandoverConcurrencyAndLatencyTests.test_slip_matches_one_published_catalog_under_concurrent_batch_publish"
+    },
+    {
+      "risk": "5000 张单据规模下翻页耗时超过门槛",
+      "test": "tests/test_handover.py::HandoverConcurrencyAndLatencyTests.test_four_concurrent_readers_see_p95_at_most_40ms_on_5000_tickets"
     }
   ]
 }

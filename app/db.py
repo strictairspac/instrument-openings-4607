@@ -28,6 +28,9 @@ class Store:
                     if statement.strip():
                         db.execute(statement)
                 db.execute(f"PRAGMA user_version={VERSION}")
+            # 老库升级或横跨版本导入后，补齐交接所需的组别/机时事实。
+            from app import handover
+            handover.ensure_facts(db)
 
     @contextmanager
     def transaction(self, write=False, prepare=False):

@@ -22,7 +22,7 @@ def parser():
     search.add_argument("--observe", action="store_true")
     preview = commands.add_parser("preview", help="Preview a staged policy on a draft snapshot")
     preview.add_argument("input")
-    for name in ("ingest", "stage", "publish", "rollback", "operate"):
+    for name in ("ingest", "stage", "publish", "rollback", "operate", "backfill"):
         edit = commands.add_parser(name, help="Apply a versioned JSON change")
         edit.add_argument("input")
         edit.add_argument("--key", required=True, help="Retry key, unique per actor")
@@ -36,6 +36,7 @@ def parser():
     changes.add_argument("--limit", type=int, default=25)
     events = commands.add_parser("audit", help="Read the mutation trail")
     events.add_argument("--after", type=int, default=0)
+    commands.add_parser("handover", help="Print the shift handover slip with per-group backlogs")
     serve = commands.add_parser("serve", help="Start the standard-library HTTP service")
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", default=8000, type=int)

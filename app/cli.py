@@ -47,6 +47,8 @@ def command_handler(args, service, actor):
         return service.info(actor)
     if command == "deltas":
         return service.deltas(actor, args.after, args.ceiling, args.limit)
+    if command == "handover":
+        return service.handover(actor)
     if command == "audit":
         return {"events": service.events(actor, args.after)}
     if command == "measurements":

@@ -51,6 +51,8 @@ def dispatch_get(service, actor, path, query):
     if path == "/v1/deltas":
         return service.deltas(actor, query_integer(query, "after", 0),
                               query_integer(query, "ceiling", optional=True), query_integer(query, "limit", 25))
+    if path == "/v1/handover":
+        return service.handover(actor)
     if path == "/v1/audit":
         return {"events": service.events(actor, query_integer(query, "after", 0))}
     if path == "/v1/measurements":
@@ -65,7 +67,7 @@ def dispatch_post(service, actor, path, payload, key):
         return service.preview(actor, payload)
     if path == "/v1/feedback":
         return service.add_feedback(actor, payload)
-    commands = {"ingest", "stage", "publish", "rollback", "operate"}
+    commands = {"ingest", "stage", "publish", "rollback", "operate", "backfill"}
     prefix = "/v1/"
     if path.startswith(prefix) and path[len(prefix):] in commands:
         return service.edit(actor, path[len(prefix):], payload, key)
