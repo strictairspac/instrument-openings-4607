@@ -1,0 +1,16 @@
+name: xuzhe-122-instrument-openings
+services:
+  api:
+    build: .
+    image: ${CATALOG_IMAGE:-xuzhe-122-instrument-openings:local}
+    ports:
+      - "127.0.0.1:${CATALOG_PORT:-19821}:8000"
+    environment:
+      CATALOG_VIEWER_TOKEN: "${CATALOG_VIEWER_TOKEN:?Set CATALOG_VIEWER_TOKEN}"
+      CATALOG_EDITOR_TOKEN: "${CATALOG_EDITOR_TOKEN:?Set CATALOG_EDITOR_TOKEN}"
+      CATALOG_PUBLISHER_TOKEN: "${CATALOG_PUBLISHER_TOKEN:?Set CATALOG_PUBLISHER_TOKEN}"
+      CATALOG_VIEWER_ACTOR: "${CATALOG_VIEWER_ACTOR:-demo-viewer}"
+    volumes:
+      - state:/srv/data
+volumes:
+  state:

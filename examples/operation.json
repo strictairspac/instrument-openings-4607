@@ -1,0 +1,9 @@
+{
+  "command": "withdraw_opening",
+  "expected_generation": 1,
+  "payload": {
+    "slot": "XR-1",
+    "sequence": 3,
+    "ticket": "LAB-7005"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "start": 80,
+  "end": 79,
+  "holder": "powder",
+  "training": [
+    "xrd-level-one"
+  ],
+  "duration": 35
+}
